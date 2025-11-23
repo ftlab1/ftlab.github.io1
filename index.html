@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>风控鹰眼 - 系统总流程图 (亮色版)</title>
+    <!-- 引入核心绘图库 Mermaid (使用最稳定的CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+    
+    <style>
+        /* 基础页面样式：纯白背景，符合文档风格 */
+        body {
+            font-family: 'Helvetica Neue', Helvetica, 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 标题样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            color: #1e293b;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* 图表容器 */
+        .diagram-box {
+            width: 100%;
+            max-width: 1400px; /* 限制最大宽度，防止太宽 */
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            overflow: auto; /* 允许小屏幕滚动 */
+        }
+
+        /* 按钮样式 */
+        .btn-group {
+            margin-top: 20px;
+        }
+        .btn {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.2s;
+            font-weight: 500;
+        }
+        .btn:hover {
+            background-color: #2563eb;
+        }
+
+        /* 提示信息 */
+        .tip {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>风控鹰眼：多 Agent 协同反洗钱监测流程</h1>
+        <p>基于东北财经大学申报文档复现 | 亮色专业版</p>
+    </div>
+
+    <div class="diagram-box">
+        <!-- Mermaid 图表定义 -->
+        <pre class="mermaid">
+            %%{
+              init: {
+                'theme': 'base',
+                'themeVariables': {
+                  'primaryColor': '#ffffff',
+                  'primaryTextColor': '#333',
+                  'primaryBorderColor': '#666',
+                  'lineColor': '#555',
+                  'secondaryColor': '#f4f4f4',
+                  'tertiaryColor': '#fff'
+                },
+                'flowchart': {
+                    'curve': 'basis', 
+                    'rankSpacing': 60,
+                    'nodeSpacing': 50
+                }
+              }
+            }%%
+
+            flowchart TB
+                %% --- 样式定义 (配色仿照原图) ---
+                %% Agent 1: 浅绿色
+                classDef greenFill fill:#d1fae5,stroke:#059669,stroke-width:2px,rx:5,ry:5;
+                %% Agent 2: 浅蓝色
+                classDef blueFill fill:#dbeafe,stroke:#2563eb,stroke-width:2px,rx:5,ry:5;
+                %% Agent 3: 浅紫色
+                classDef purpleFill fill:#f3e8ff,stroke:#9333ea,stroke-width:2px,rx:5,ry:5;
+                %% Agent 4: 青色/蓝绿色 (数据库)
+                classDef cyanFill fill:#cffafe,stroke:#0891b2,stroke-width:2px,rx:5,ry:5;
+                %% Agent 5: 浅黄色/橙色
+                classDef yellowFill fill:#fef3c7,stroke:#d97706,stroke-width:2px,rx:5,ry:5;
+                %% 标题节点样式
+                classDef titleNode fill:#fff,stroke:none,font-weight:bold,font-size:16px;
+
+                %% =======================
+                %% Agent 1: 采集层 (左上)
+                %% =======================
+                subgraph A1_Box [ ]
+                    direction TB
+                    Title1(Agent 1: 跨域信号采集):::titleNode
+                    
+                    subgraph Sources [数据源]
+                        S1[社交媒体 Agent]:::greenFill
+                        S2[支付平台 Agent]:::greenFill
+                        S3[虚拟资产平台 Agent]:::greenFill
+                    end
+
+                    Process1[多平台数据初步清洗<br/>与基础整合库]:::greenFill
+                    Auth1[银行金融机构 Agent / 公安 Agent<br/>(权威数据核验)]:::greenFill
+
+                    S1 & S2 & S3 --> Process1
+                    Process1 --> Auth1
+                end
+                style A1_Box fill:#ecfdf5,stroke:#6ee7b7,stroke-width:2px,stroke-dasharray: 5 5
+
+                %% =======================
+                %% Agent 2: 决策层 (左下)
+                %% =======================
+                subgraph A2_Box [ ]
+                    direction TB
+                    Title2(Agent 2: 动态识别与监管):::titleNode
+
+                    Risk[多维度风险预测<br/>(神经符号融合)]:::blueFill
+                    Control[分级智能监管]:::blueFill
+                    Emergency[安全应急管控]:::blueFill
+                    Monitor((实时监管并反馈)):::blueFill
+
+                    Auth1 ==> Risk
+                    Risk --> Control
+                    Control --> Emergency
+                    Risk & Control & Emergency --> Monitor
+                end
+                style A2_Box fill:#eff6ff,stroke:#93c5fd,stroke-width:2px,stroke-dasharray: 5 5
+
+                %% =======================
+                %% Agent 3: 博弈层 (中下)
+                %% =======================
+                subgraph A3_Box [ ]
+                    direction TB
+                    Title3(Agent 3: 进化博弈与对抗):::titleNode
+
+                    RawData[原始数据集]:::purpleFill
+                    Learn[强化学习器学习]:::purpleFill
+                    Integrate[数据整合结果]:::purpleFill
+                    Map[社媒信号对应]:::purpleFill
+                    Game[强化博弈<br/>(红蓝对抗)]:::purpleFill
+
+                    Monitor == "传递实时反馈" ==> RawData
+                    RawData --> Learn
+                    Learn --> Integrate
+                    Integrate --> Map
+                    Map --> Game
+                    Game -- "反馈形成闭环" --> Learn
+                end
+                style A3_Box fill:#faf5ff,stroke:#d8b4fe,stroke-width:2px,stroke-dasharray: 5 5
+
+                %% =======================
+                %% Agent 4: 数据中枢 (右中)
+                %% =======================
+                subgraph A4_Box [ ]
+                    direction TB
+                    Title4(Agent 4: 整合更新整理库):::titleNode
+
+                    DB[("大型数据更新整理库<br/>(Data Warehouse)")]:::cyanFill
+                    Stats[动态统计分析]:::cyanFill
+                    Base[构建数据底座]:::cyanFill
+
+                    DB <--> Stats
+                    Stats --> Base
+                end
+                style A4_Box fill:#ecfeff,stroke:#67e8f9,stroke-width:2px,stroke-dasharray: 5 5
+
+                %% =======================
+                %% Agent 5: 可视化层 (右上)
+                %% =======================
+                subgraph A5_Box [ ]
+                    direction TB
+                    Title5(Agent 5: 优化与可视化):::titleNode
+
+                    Advice[提出优化建议]:::yellowFill
+                    Vis[分层可视化输出]:::yellowFill
+                    Graph[爬取数据拼接成<br/>证据图谱]:::yellowFill
+
+                    Graph --> Vis
+                    Vis --> Advice
+                end
+                style A5_Box fill:#fffbeb,stroke:#fcd34d,stroke-width:2px,stroke-dasharray: 5 5
+
+                %% =======================
+                %% 关键连线逻辑 (大闭环)
+                %% =======================
+
+                %% 1. Agent 2 -> Agent 4 (量化监管)
+                Monitor == "量化监管数据" ==> DB
+
+                %% 2. Agent 4 -> Agent 2 (更新模型)
+                Base == "更新风控模型参数" ==> Risk
+
+                %% 3. Agent 3 -> Agent 4 (数据汇总)
+                Game == "进行数据汇总" ==> Base
+
+                %% 4. Agent 4 <-> Agent 5 (双向交互)
+                Base ==> Graph
+                Graph -. "反馈" .-> DB
+
+                %% 5. Agent 5 -> Agent 1 (顶层反馈)
+                Advice -. "优化采集策略 (Feedback)" .-> Process1
+
+                %% 6. Agent 5 -> Agent 2 (策略反馈)
+                Advice -. "优化监管策略" .-> Control
+
+        </pre>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn" onclick="saveSvgAsPng()">📷 下载流程图为图片 (PNG)</button>
+    </div>
+    <div class="tip">提示：如果图片文字显示不全，请调整浏览器窗口大小后再点击下载。</div>
+
+    <script>
+        // 初始化 Mermaid
+        mermaid.initialize({ startOnLoad: true });
+
+        // 将 SVG 保存为 PNG 图片的简易脚本
+        function saveSvgAsPng() {
+            const svgElement = document.querySelector('.mermaid svg');
+            if (!svgElement) {
+                alert('图表正在渲染中，请稍后再试...');
+                return;
+            }
+
+            const canvas = document.createElement('canvas');
+            const svgData = new XMLSerializer().serializeToString(svgElement);
+            const img = new Image();
+            
+            // 获取SVG的尺寸
+            const svgSize = svgElement.getBoundingClientRect();
+            canvas.width = svgSize.width * 2; // 2倍清晰度
+            canvas.height = svgSize.height * 2;
+            
+            img.onload = function() {
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = "white";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.scale(2, 2);
+                ctx.drawImage(img, 0, 0);
+                
+                // 触发下载
+                const a = document.createElement('a');
+                a.download = 'hawkeye_flowchart_light.png';
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+            };
+            
+            img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgData)));
+        }
+    </script>
+</body>
+</html>
